@@ -1,4 +1,4 @@
-const CACHE = 'fx-gold-v1';
+const CACHE = 'fx-gold-v2';
 const ASSETS = ['./', './index.html', './rates.json', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {

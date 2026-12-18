@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مبدل ارز و طلا</title>
+<meta name="theme-color" content="#0E3B38">
+<meta name="description" content="مبدل ارز، طلا و سکه با نرخ‌های قابل ویرایش">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ارز و طلا">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+:root{
+  --bg:#E9EFED;--surface:#fff;--ink:#10302D;--muted:#566B68;--line:#CBD6D2;--soft:#E2EAE7;--brass:#8A5F0E;--bl:30%;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#09100F;--surface:#112221;--ink:#E6EEEB;--muted:#8FA5A1;--line:#26403C;--soft:#183130;--brass:#E0B455;--bl:72%;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#09100F;--surface:#112221;--ink:#E6EEEB;--muted:#8FA5A1;--line:#26403C;--soft:#183130;--brass:#E0B455;--bl:72%;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Vazirmatn",Tahoma,"Segoe UI",sans-serif;line-height:1.7}
+main{max-width:640px;margin:0 auto;padding:24px 16px 56px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:clamp(26px,6vw,32px);font-weight:800;margin:0;line-height:1.3}
+.stamp{margin:2px 0 0;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#2FB59F;display:inline-block}
+.ghost{font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer}
+.ghost:hover{border-color:#2FB59F}
+.ghost:disabled{opacity:.6;cursor:progress}
+.ghost.busy svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.msg{min-height:1.7em;margin:0 0 8px;font-size:14px;color:var(--muted)}
+.card{background:#0E3B38;color:#F2F7F5;border-radius:24px;padding:14px;border:1px solid rgba(255,255,255,.08)}
+.panel{background:rgba(255,255,255,.07);border-radius:16px;padding:14px 16px 16px}
+.panel:focus-within{outline:2px solid #F0C867}
+.lab{font-size:13px;color:#A9C4BF;margin-bottom:8px}
+.sel{position:relative}
+.host{position:absolute;inset-inline-start:8px;top:50%;transform:translateY(-50%);pointer-events:none;display:flex}
+.card select{width:100%;appearance:none;-webkit-appearance:none;font:inherit;font-size:16px;font-weight:600;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 58px 10px 36px;cursor:pointer;
+  background:rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23C7DAD6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat left 12px center}
+.card select:focus-visible{outline:2px solid #F0C867;outline-offset:2px}
+.card option,.card optgroup{background:#0E3B38;color:#fff}
+#amt,.big{display:block;width:100%;margin-top:10px;font:inherit;font-size:clamp(28px,8vw,40px);font-weight:800;line-height:1.3;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+#amt{color:#fff;background:transparent;border:0;padding:0;outline:none}
+.big{color:#F5CF70;word-break:break-all;min-height:1.3em}
+.swap{position:relative;z-index:1;display:grid;place-items:center;width:46px;height:46px;margin:-16px auto;border-radius:50%;border:4px solid #0E3B38;background:#F0C867;color:#0E3B38;cursor:pointer;transition:transform .3s}
+.swap.flip{transform:rotate(180deg)}
+.swap:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.rate{text-align:center;font-size:14px;color:#A9C4BF;margin:26px 0 6px}
+.bd{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:11px;font-weight:800;direction:ltr;
+  background:hsl(var(--h) 45% 50%/.2);color:hsl(var(--h) 55% var(--bl));border:1px solid hsl(var(--h) 45% 50%/.35)}
+.card .bd{--bl:80%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 13px;cursor:pointer}
+.chip:hover{border-color:#2FB59F}
+h2{font-size:18px;font-weight:600;margin:32px 0 10px}
+#q{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 14px;margin-bottom:10px}
+input:focus-visible,summary:focus-visible,.chip:focus-visible,.ghost:focus-visible{outline:2px solid #2FB59F;outline-offset:2px}
+.list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:auto;max-height:460px}
+.list li+li{border-top:1px solid var(--line)}
+.list button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:9px 14px;cursor:pointer}
+.list button:hover,.list .on{background:var(--soft)}
+.list button:focus-visible{outline:2px solid #2FB59F;outline-offset:-2px}
+.nm{flex:1}
+.v{font-weight:600;direction:ltr;font-variant-numeric:tabular-nums}
+.empty{padding:16px;color:var(--muted);text-align:center}
+details{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 16px}
+summary{cursor:pointer;padding:10px 0;font-weight:600}
+.note{font-size:13px;color:var(--muted);margin:0 0 12px}
+.reset{font:inherit;font-size:14px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:16px}
+.cell{display:flex;align-items:center;gap:8px}
+.cell label{font-size:13px;flex:1;line-height:1.4}
+.cell input{width:46%;min-width:0;direction:ltr;text-align:right;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.cell .bd{width:30px;height:30px;font-size:9px}
+.src{font-size:12px;color:var(--muted);margin:28px 0 0;line-height:1.9}
+.src a{color:inherit}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>مبدل ارز و طلا</h1>
+      <p class="stamp"><i class="dot" id="dot"></i><span id="stamp"></span></p>
+    </div>
+    <button class="ghost" id="refresh" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg>به‌روزرسانی نرخ‌ها</button>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+
+  <section class="card" aria-label="تبدیل">
+    <div class="panel">
+      <div class="lab">از</div>
+      <div class="sel"><span class="host" id="bf"></span><select id="from" aria-label="دارایی مبدأ"></select></div>
+      <input id="amt" type="text" inputmode="decimal" autocomplete="off" value="1" aria-label="مبلغ یا مقدار">
+    </div>
+    <button class="swap" id="swap" type="button" aria-label="جابه‌جایی دو دارایی"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></button>
+    <div class="panel">
+      <div class="lab">به</div>
+      <div class="sel"><span class="host" id="bt"></span><select id="to" aria-label="دارایی مقصد"></select></div>
+      <div class="big" id="res" aria-live="polite">—</div>
+    </div>
+    <p class="rate" id="rateLine"></p>
+  </section>
+  <div class="chips" id="chips"></div>
+
+  <h2>همین مقدار در بقیه دارایی‌ها</h2>
+  <input id="q" type="search" placeholder="جست‌وجو: یورو، لیر، EUR …" autocomplete="off" aria-label="جست‌وجوی دارایی">
+  <ul class="list" id="all"></ul>
+
+  <details>
+    <summary>ویرایش نرخ‌ها (تومان)</summary>
+    <p class="note">نرخ‌ها خودکار هر ۳۰ دقیقه به‌روز می‌شوند. اگر نرخی را اینجا دستی بنویسید، تا وقتی «پاک‌کردن ویرایش‌های من» را نزنید همان نرخ شما استفاده می‌شود. ارزهای کم‌معامله از روی نرخ دلار و نرخ‌های جهانی محاسبه می‌شوند.</p>
+    <button class="reset" id="reset" type="button">پاک‌کردن ویرایش‌های من</button>
+    <div class="grid" id="rates"></div>
+  </details>
+  <p class="src">منبع: نرخ بازار آزاد ایران از TGJU با واسطه‌ی <a href="https://iran-market.github.io/" rel="noopener">iran-market.github.io</a>؛ نرخ جهانی ارزها از <a href="https://www.exchangerate-api.com" rel="noopener">Exchange Rate API</a>. قیمت‌ها فقط برای اطلاع‌رسانی است و برای معامله باید راستی‌آزمایی شود.</p>
+</main>
+
+<script>
+(function(){
+  var GROUPS=["ارزهای پرکاربرد","خلیج فارس و همسایگان","اروپا","آسیا و اقیانوسیه","آفریقا و آمریکا","طلا و سکه"];
+  var RAW=[
+    "irt|تومان ایران|0|1","usd|دلار آمریکا|0|285200","eur|یورو|0|308210","gbp|پوند انگلیس|0|368430","aed|درهم امارات|0|78087","try|لیر ترکیه|0|5580","cny|یوان چین|0|42770","jpy|ین ژاپن|0|1783","chf|فرانک سوئیس|0|330810","cad|دلار کانادا|0|199430","aud|دلار استرالیا|0|185380",
+    "sar|ریال عربستان|1|76060","kwd|دینار کویت|1|929740","qar|ریال قطر|1|78350","bhd|دینار بحرین|1|755770","omr|ریال عمان|1|741510","iqd|دینار عراق|1|216","jod|دینار اردن|1|402130","afn|افغانی افغانستان|1|4137","pkr|روپیه پاکستان|1|1000","azn|منات آذربایجان|1|167700","amd|درام ارمنستان|1|741","tmt|منات ترکمنستان|1|81290",
+    "rub|روبل روسیه|2|3436","sek|کرون سوئد|2|27960","nok|کرون نروژ|2|26400","dkk|کرون دانمارک|2|41320","pln|زلوتی لهستان|2|72600","czk|کرون چک|2|12550","huf|فورینت مجارستان|2|770","ron|لئو رومانی|2|60950","uah|گریونا اوکراین|2|6630",
+    "inr|روپیه هند|3|3083","kzt|تنگه قزاقستان|3|540","uzs|سوم ازبکستان|3|23","tjs|سامانی تاجیکستان|3|30660","gel|لاری گرجستان|3|105630","hkd|دلار هنگ‌کنگ|3|36560","sgd|دلار سنگاپور|3|219380","krw|وون کره جنوبی|3|197","thb|بات تایلند|3|8390","myr|رینگیت مالزی|3|66330","idr|روپیه اندونزی|3|17","twd|دلار تایوان|3|9200","php|پزوی فیلیپین|3|4917","nzd|دلار نیوزیلند|3|165420",
+    "egp|پوند مصر|4|5942","zar|رند آفریقای جنوبی|4|15844","brl|رئال برزیل|4|51850","mxn|پزوی مکزیک|4|15416","ars|پزوی آرژانتین|4|204",
+    "g18|طلای ۱۸ عیار (گرم)|5|24352500","g24|طلای ۲۴ عیار (گرم)|5|32466000","emami|سکه امامی (طرح جدید)|5|245200000","half|نیم‌سکه|5|130300000","quarter|ربع‌سکه|5|68700000","gcoin|سکه گرمی|5|36000000"
+  ];
+  var ASSETS=RAW.map(function(l){var p=l.split("|");return{id:p[0],name:p[1],g:+p[2],rate:+p[3]}});
+  var STAMP="۲۴ آذر ۱۴۰۵";
+  var KEY="converter-rates-v3";
+  var base={},custom={},rates={},stamp=STAMP,updatedAt=null;
+  ASSETS.forEach(function(a){base[a.id]=a.rate});
+  try{
+    var sv=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(sv){
+      ASSETS.forEach(function(a){
+        if(sv.base&&sv.base[a.id]>0)base[a.id]=sv.base[a.id];
+        if(sv.custom&&sv.custom[a.id]>0)custom[a.id]=sv.custom[a.id];
+      });
+      if(sv.stamp)stamp=String(sv.stamp);
+      if(sv.updatedAt)updatedAt=String(sv.updatedAt);
+    }
+  }catch(e){}
+  function merge(){ASSETS.forEach(function(a){rates[a.id]=custom[a.id]>0?custom[a.id]:base[a.id]})}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({base:base,custom:custom,stamp:stamp,updatedAt:updatedAt}))}catch(e){}}
+  merge();
+
+  var $=function(i){return document.getElementById(i)};
+  var amt=$("amt"),fromEl=$("from"),toEl=$("to");
+  function byId(id){return ASSETS.filter(function(a){return a.id===id})[0]}
+  function fmt(n){
+    if(!isFinite(n))return "—";
+    var a=Math.abs(n),d=a>=1000?0:a>=1?2:6;
+    return new Intl.NumberFormat("fa-IR",{maximumFractionDigits:d}).format(n);
+  }
+  function parse(s){
+    s=String(s).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d)})
+      .replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)})
+      .replace(/[٬,،\s]/g,"").replace("٫",".");
+    return parseFloat(s);
+  }
+  function badge(a){
+    var s=document.createElement("span"),gold=a.g===5;
+    s.className="bd";
+    s.style.setProperty("--h",gold?42:(a.id.charCodeAt(0)*53+a.id.charCodeAt(1)*31+a.id.charCodeAt(2)*17)%360);
+    s.textContent=gold?(a.id==="g18"?"18k":a.id==="g24"?"24k":"Au"):a.id.toUpperCase();
+    return s;
+  }
+  function setBadge(host,a){host.replaceChildren(badge(a))}
+
+  function fillSelect(sel,val){
+    GROUPS.forEach(function(g,gi){
+      var og=document.createElement("optgroup");og.label=g;
+      ASSETS.filter(function(a){return a.g===gi}).forEach(function(a){
+        var o=document.createElement("option");o.value=a.id;o.textContent=a.name;og.appendChild(o);
+      });
+      sel.appendChild(og);
+    });
+    sel.value=val;
+  }
+  fillSelect(fromEl,"usd");fillSelect(toEl,"irt");
+
+  var chipBox=$("chips");
+  [["usd","irt"],["g18","irt"],["emami","usd"],["eur","irt"],["g18","usd"],["gbp","irt"]].forEach(function(p){
+    var b=document.createElement("button");b.type="button";b.className="chip";
+    b.textContent=byId(p[0]).name+" به "+byId(p[1]).name;
+    b.addEventListener("click",function(){fromEl.value=p[0];toEl.value=p[1];update()});
+    chipBox.appendChild(b);
+  });
+
+  var rateBox=$("rates");
+  ASSETS.filter(function(a){return a.id!=="irt"}).forEach(function(a){
+    var c=document.createElement("div");c.className="cell";
+    var l=document.createElement("label");l.htmlFor="r_"+a.id;l.textContent=a.name;
+    var i=document.createElement("input");i.id="r_"+a.id;i.type="text";i.inputMode="decimal";i.autocomplete="off";
+    i.addEventListener("input",function(){
+      var v=parse(i.value);
+      if(v>0){custom[a.id]=v;rates[a.id]=v;save();update()}
+    });
+    c.appendChild(badge(a));c.appendChild(l);c.appendChild(i);rateBox.appendChild(c);
+  });
+  function syncRates(){ASSETS.forEach(function(a){var i=$("r_"+a.id);if(i)i.value=String(rates[a.id])})}
+
+  function stampText(){
+    var t="نرخ‌ها: "+stamp,d=updatedAt?new Date(updatedAt):null,old=false;
+    if(d&&!isNaN(d.getTime())){
+      t="نرخ‌ها: "+new Intl.DateTimeFormat("fa-IR",{dateStyle:"medium",timeStyle:"short"}).format(d);
+      old=Date.now()-d.getTime()>36*3600000;
+      if(old)t+=" (قدیمی)";
+    }
+    var c=Object.keys(custom).length;
+    if(c)t+=" · "+new Intl.NumberFormat("fa-IR").format(c)+" نرخ ویرایش‌شده";
+    $("dot").style.background=old?"#D9A227":"#2FB59F";
+    return t;
+  }
+
+  function renderList(f,t,n,ok){
+    var q=$("q").value.trim().toLowerCase(),ul=$("all");
+    ul.replaceChildren();
+    var rows=ASSETS.filter(function(a){
+      return a.id!==f.id&&(!q||a.name.toLowerCase().indexOf(q)>-1||a.id.indexOf(q)>-1);
+    });
+    if(!rows.length){var e=document.createElement("li");e.className="empty";e.textContent="موردی پیدا نشد. نام یا کد ارز را جور دیگری بنویسید.";ul.appendChild(e);return}
+    rows.forEach(function(a){
+      var li=document.createElement("li"),b=document.createElement("button");
+      b.type="button";if(a.id===t.id)b.className="on";
+      var nm=document.createElement("span");nm.className="nm";nm.textContent=a.name;
+      var v=document.createElement("span");v.className="v";v.textContent=ok?fmt(n*rates[f.id]/rates[a.id]):"—";
+      b.appendChild(badge(a));b.appendChild(nm);b.appendChild(v);
+      b.addEventListener("click",function(){toEl.value=a.id;update()});
+      li.appendChild(b);ul.appendChild(li);
+    });
+  }
+
+  function update(){
+    var f=byId(fromEl.value),t=byId(toEl.value),n=parse(amt.value),per=rates[f.id]/rates[t.id];
+    var ok=!isNaN(n)&&n>=0;
+    setBadge($("bf"),f);setBadge($("bt"),t);
+    $("res").textContent=ok?fmt(n*per):"—";
+    $("rateLine").textContent=ok?"هر ۱ "+f.name+" = "+fmt(per)+" "+t.name:"یک عدد معتبر وارد کنید";
+    $("stamp").textContent=stampText();
+    renderList(f,t,n,ok);
+  }
+
+  amt.addEventListener("input",update);
+  fromEl.addEventListener("change",update);
+  toEl.addEventListener("change",update);
+  $("q").addEventListener("input",update);
+  $("swap").addEventListener("click",function(){
+    var x=fromEl.value;fromEl.value=toEl.value;toEl.value=x;
+    this.classList.toggle("flip");update();
+  });
+  $("reset").addEventListener("click",function(){custom={};merge();save();syncRates();update();$("msg").textContent="ویرایش‌های شما پاک شد و نرخ خودکار برگشت."});
+
+  async function refresh(manual){
+    var btn=$("refresh"),msg=$("msg");
+    btn.disabled=true;btn.classList.add("busy");
+    if(manual===true)msg.textContent="در حال خواندن نرخ‌ها از rates.json …";
+    try{
+      var res=await fetch("rates.json?t="+Date.now(),{cache:"no-store"});
+      if(!res.ok)throw new Error("http");
+      var d=await res.json(),r=d&&d.rates,n=0;
+      if(r)ASSETS.forEach(function(a){var v=Number(r[a.id]);if(a.id!=="irt"&&isFinite(v)&&v>0){base[a.id]=v;n++}});
+      if(!n)throw new Error("empty");
+      stamp=d.date?String(d.date).slice(0,24):stamp;updatedAt=d.updated_at?String(d.updated_at):null;
+      merge();save();syncRates();update();
+      if(manual===true)msg.textContent="نرخ "+new Intl.NumberFormat("fa-IR").format(n)+" دارایی از rates.json خوانده شد.";
+    }catch(e){
+      if(manual===true)msg.textContent="فایل rates.json خوانده نشد؛ نرخ‌های ذخیره‌شده نمایش داده می‌شوند. (روی file:// کار نمی‌کند؛ صفحه را از GitHub Pages یا یک سرور باز کنید.)";
+    }finally{btn.disabled=false;btn.classList.remove("busy")}
+  }
+  $("refresh").addEventListener("click",function(){refresh(true)});
+
+  syncRates();update();
+  refresh(false);
+  setInterval(function(){refresh(false)},600000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh(false)});
+})();
+</script>
+<script>
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})});
+</script>
+</body>
+</html>
